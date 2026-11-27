@@ -30,9 +30,36 @@ cask "aya" do
     # Installs the AppImage's desktop entry and icon too. The name carries no version, so Aya's own update
     # replaces the same file.
     app_image "Aya-#{version}.AppImage", target: "Aya.AppImage"
+    generated_script "aya", content: <<~SH
+      #!/bin/sh
+      set -eu
+      appimage="${AYA_APPIMAGE:-$HOME/Applications/Aya.AppImage}"
+      if [ ! -x "$appimage" ]; then
+        echo "aya: $appimage not found; reinstall it with: brew reinstall aya-hq/tap/aya" >&2
+        exit 1
+      fi
+      cache="${XDG_CACHE_HOME:-$HOME/.cache}/aya-cli"
+      key=$(stat -c '%Y-%s' "$appimage")
+      cli="$cache/$key/squashfs-root/resources/app.asar.unpacked/bin/aya"
+      if [ ! -x "$cli" ]; then
+        mkdir -p "$cache"
+        tmp=$(mktemp -d "$cache/.extract-XXXXXX")
+        (cd "$tmp" && "$appimage" --appimage-extract 'resources/app.asar.unpacked/*' >/dev/null)
+        mv -T "$tmp" "$cache/$key" 2>/dev/null || rm -rf "$tmp"
+        find "$cache" -mindepth 1 -maxdepth 1 ! -name "$key" ! -name ".extract-*" -exec rm -rf {} +
+      fi
+      exec "$cli" "$@"
+    SH
+    generated_script "aya-app", content: <<~SH
+      #!/bin/sh
+      exec "${AYA_APPIMAGE:-$HOME/Applications/Aya.AppImage}" "$@"
+    SH
+    binary "aya"
+    binary "aya-app"
 
     zap trash: [
       "~/.aya",
+      "~/.cache/aya-cli",
       "~/.cache/aya-updater",
       "~/.config/Aya",
     ]
