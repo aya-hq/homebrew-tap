@@ -1,7 +1,7 @@
 cask "aya" do
-  version "0.25.3"
-  sha256 arm:          "333187430e954879bb96b00d472982402cf10913ad4e8704d8debdcd1a4f6c67",
-         x86_64_linux: "5ba1dca56abc3dd9d5f12e691e76ce97d41797b7707d8a73c8527f50a01bcafd"
+  version "0.26.0"
+  sha256 arm:          "65f62119102bfdc404ad4f0e5a6582495643904c2eeaab4591f86c187af510a7",
+         x86_64_linux: "6aa0f03d7b1adc7362bfb121d3414238062365677a4149391ba1e55b0fd722f4"
 
   on_macos do
     url "https://github.com/aya-hq/aya/releases/download/v#{version}/Aya-#{version}-arm64.dmg"
